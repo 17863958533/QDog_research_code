@@ -8,7 +8,7 @@ A robot on a mezzanine and a robot beneath it can have the same horizontal coord
 
 *Fig. 5. The QDog platform. Two front-mounted LiDARs cover the ground near the wheels and the structures farther ahead.*
 
-[Run a route](#run-a-route) · [Results](#six-terrain-comparison) · [Paper and source index](docs/methods.md) · [ROS 1 packages](ros1/README.md) · [Source notes](NOTICE.md)
+[Run a route](#run-a-route) · [Research data](#data-availability) · [Results](#six-terrain-comparison) · [Paper and source index](docs/methods.md) · [ROS 1 packages](ros1/README.md) · [Source notes](NOTICE.md)
 
 ## Run a route
 
@@ -30,6 +30,10 @@ Each row of `stacked.csv` gives one vertex, both heights, the margin to unsuppor
 ![Shared endpoints and published reference paths for four planning methods](docs/figures/paths.png)
 
 *Fig. 8. Forward paths through obstacle clusters, overlapping decks and restricted floor space. Dashed segments run on the lower deck.*
+
+## Data availability
+
+[Browse the GeoNav3D research data on Google Drive](https://drive.google.com/drive/folders/1Rk6tlJKjwBfkws2zvCYr23Nw6yMcB6u7?usp=sharing). This repository includes all the inputs needed to [reproduce the tables](#reproduce-the-tables).
 
 ## Reproduce the tables
 
