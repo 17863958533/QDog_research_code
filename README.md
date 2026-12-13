@@ -8,7 +8,7 @@ A robot on a mezzanine and a robot beneath it can have the same horizontal coord
 
 *Fig. 5. The QDog platform. Two front-mounted LiDARs cover the ground near the wheels and the structures farther ahead.*
 
-[Run a route](#run-a-route) · [Research data](#data-availability) · [Results](#six-terrain-comparison) · [Paper and source index](docs/methods.md) · [ROS 1 packages](ros1/README.md) · [Source notes](NOTICE.md)
+[Run a route](#run-a-route) · [Research data](#data-availability) · [Code Ocean](#code-ocean) · [Results](#six-terrain-comparison) · [Paper and source index](docs/methods.md) · [ROS 1 packages](ros1/README.md) · [Source notes](NOTICE.md)
 
 ## Run a route
 
@@ -51,6 +51,18 @@ python -B tools/verify.py
 ```
 
 The checks read local files, run component tests and start a temporary loopback XML-RPC server for one interlock test. They send no commands to QDog. Four integration tests requiring the original WebUI or hardware startup tree are marked as skipped. The [C++17 checks](tests/native/README.md) can run separately without ROS.
+
+## Code Ocean
+
+Select **Reproducible Run** in the configured capsule. Open `results/tables.txt` for Tables I–IV, S-I and S-II and the comparisons in Fig. S5. The four CSV files and `workshop.json` contain the underlying measurements. See `verification.txt` and `native.txt` for the Python and C++ test logs.
+
+To run the same checks from a GitHub checkout, install the Python dependencies above and run `bash code/run` from the repository root. The script uses `python3` by default and writes to `results/`. The native tests run when CMake, Make and a C++17 compiler are available.
+
+### Fresh import from GitHub
+
+1. Keep `code/run` in place. Move `docs/`, `evaluation/`, `platform/`, `ros1/`, `tests/`, `tools/`, `README.md`, `NOTICE.md` and `requirements.txt` into `code/` alongside `run`.
+2. In **Environment**, select the CPU image **Python and R** (Python 3.12.8, R 4.4.2). Add `numpy==1.26.4`, `PyYAML==6.0.2` and `cmake==3.31.6` under pip3.
+3. Select **Reproducible Run**. The script checks the input hashes and the record counts in all four CSV files before printing `GeoNav3D reproduction complete.`
 
 ## Six-terrain comparison
 

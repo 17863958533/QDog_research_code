@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Code Ocean starts this script in code/. The public GitHub checkout keeps
+# the project one level above it. An exported capsule can keep it alongside run.
+set -euo pipefail
+cd "$(dirname "$0")"
+results="${1:-../results}"
+mkdir -p "$results"
+results="$(cd "$results" && pwd)"
+if [[ ! -f tools/verify.py && -f ../tools/verify.py ]]; then
+    cd ..
+fi
+if [[ ! -f tools/verify.py ]]; then
+    echo "Place the GeoNav3D project folders together in code/ or its parent." >&2
+    exit 1
+fi
+
+export PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+python="${PYTHON:-python3}"
+{
+    "$python" -c 'import sys, numpy, yaml; print("Python", sys.version.split()[0], "NumPy", numpy.__version__, "PyYAML", yaml.__version__)'
+    "$python" -B tools/verify.py
+} 2>&1 | tee "$results/verification.txt"
+
+# Save machine-readable records alongside the printed manuscript tables.
+"$python" -B evaluation/benchmark/reproduce.py --csv-dir "$results" > "$results/tables.txt"
+"$python" -B tools/plan.py Stacked H01 --csv "$results/stacked.csv"
+"$python" -B evaluation/registration/check.py --csv "$results/registration.csv"
+"$python" -B evaluation/workshop/replay.py --check --json > "$results/workshop.json"
+
+if command -v cmake >/dev/null && command -v c++ >/dev/null && command -v make >/dev/null; then
+    build="$(mktemp -d)"
+    trap 'rm -rf -- "$build"' EXIT
+    {
+        cmake -S tests/native -B "$build" -DCMAKE_BUILD_TYPE=Release \
+            -DPython3_EXECUTABLE="$(command -v "$python")" &&
+        cmake --build "$build" --parallel 2 &&
+        (cd "$build" && ctest --output-on-failure)
+    } 2>&1 | tee "$results/native.txt"
+else
+    echo "Optional C++17 tests skipped: CMake, make and a C++ compiler are required."
+fi
+
+"$python" - "$results" <<'PY'
+import csv
+import sys
+from pathlib import Path
+
+for name, expected in [("planning", 252), ("execution", 84), ("stacked", 129), ("registration", 3009)]:
+    with (Path(sys.argv[1]) / (name + ".csv")).open(newline="", encoding="utf-8") as stream:
+        count = sum(1 for row in csv.reader(stream) if row) - 1
+    if count != expected:
+        raise SystemExit(f"{name}.csv: expected {expected} rows, found {count}")
+    print(f"{name}.csv: {count} rows")
+print("GeoNav3D reproduction complete.")
+PY
