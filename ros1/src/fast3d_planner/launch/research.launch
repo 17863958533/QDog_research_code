@@ -1,0 +1,11 @@
+<launch>
+  <arg name="config" default="$(find fast3d_planner)/config/research.yaml"/>
+  <arg name="octomap" default="/octomap"/>
+  <arg name="path" default="/geonav3d/research_path"/>
+  <node pkg="fast3d_planner" type="fast3d_path_node" name="fast3d_path_node"
+        output="screen" clear_params="true">
+    <rosparam command="load" file="$(arg config)"/>
+    <param name="octomap_topic" value="$(arg octomap)"/>
+    <param name="path_topic" value="$(arg path)"/>
+  </node>
+</launch>

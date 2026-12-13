@@ -1,0 +1,24 @@
+{
+  "frame": "map",
+  "origin": "ground_aligned_mapping_odom",
+  "gravity_aligned": true,
+  "points": 74803,
+  "voxel_m": 0.1,
+  "keyframes": 77,
+  "capture_frames": 333,
+  "bounds": [
+    -21.5462608,
+    -23.7174683,
+    -0.47797665,
+    14.7543936,
+    10.654459,
+    7.12979889
+  ],
+  "source_sha256": {
+    "mapping_pcd": "8a69f581dba4f6f44adc4f9bc6b8797a27ec6c935409568f04641f0e4ba2f4a1",
+    "metadata.json": "c00bfcfc52e18887e9414cbabdd6688f3eee2acd9e08aa8ab8c5c6fb96c653bc",
+    "poses.jsonl": "0e8e991ad4bc0c83b7de185cfcc3eb7c8deb66332163d564244630f9b62cbc63",
+    "g20_waypoints.csv": "a6d5326a55a1d6abe64a67e1da658ddb1c22eb4c5d2650e50efc7655e39c943f",
+    "g20_screen_trace_pixels.csv": "1b070be7d8d1190c78e624c2b2ff06ff1e14cd603ea8a1d473abfc1b8767280e"
+  }
+}

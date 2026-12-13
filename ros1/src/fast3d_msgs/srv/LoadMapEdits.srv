@@ -1,0 +1,7 @@
+# Load and replay an overlay edit log from a YAML file.
+# path: absolute or ~/relative file path produced by SaveMapEdits.
+string path
+---
+bool success
+string message
+int32 op_count

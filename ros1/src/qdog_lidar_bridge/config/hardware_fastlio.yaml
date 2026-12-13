@@ -1,0 +1,67 @@
+# Hardware only. Fused lidar points are in base_link and retain per-point
+# acquisition offsets from the cloud stamp. FAST-LIO deskews them with the
+# upper IMU, whose body-parallel axes are located at the qdog_imu origin.
+common:
+  lid_topic: /qdog/lidar/fused
+  imu_topic: /livox/imu_upper
+  time_sync_en: false
+  time_offset_lidar_to_imu: 0.0
+
+preprocess:
+  lidar_type: 1
+  scan_line: 4
+  scan_rate: 10
+  blind: 0.15
+  max_range: 35.0
+
+mapping:
+  # Convert the raw upper MID-360 IMU to SI and body-parallel axes.
+  # imu_rot_R matches the upper mount rotation in static_dual_lidar.yaml.
+  imu_acc_scale: 9.80665
+  imu_rot_R: [0, -0.7679589201786344, 0.6404990998573424,
+              1, 0, 0,
+              0, 0.6404990998573424, 0.7679589201786344]
+  imu_init_sample_count: 200
+  imu_gyro_bias_from_samples: true
+  imu_acc_normalize_to_gravity: true
+  imu_known_zero_acc_bias: false
+  # Real gravity comes from stationary upper-IMU samples. The odometry adapter
+  # independently requires a real floor before publishing its navigation frame.
+  gravity_from_ground: false
+  acc_cov: 0.05
+  gyr_cov: 0.03
+  b_acc_cov: 0.001
+  b_gyr_cov: 0.001
+  fov_degree: 360.0
+  det_range: 35.0
+  extrinsic_est_en: false
+  # p_qdog_imu = R_LI * p_base_link + T_LI (FAST-LIO convention).
+  # Equals inverse of live base_link<-qdog_imu TF, checked by the adapter.
+  extrinsic_T: [-0.35441097415662876, -0.011, -0.17431494572579198]
+  extrinsic_R: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+  prior_map_topic: ""
+  localization_only: false
+
+feature_extract_enable: false
+point_filter_num: 4
+max_iteration: 4
+filter_size_surf: 0.15
+filter_size_map: 0.15
+# FAST-LIO's edge trigger is MOV_THRESHOLD(1.5)*det_range. Each
+# half-cube must exceed it, otherwise the map shifts at every frame.
+cube_side_length: 120.0
+runtime_pos_log_enable: false
+
+publish:
+  map_publish_en: false
+  map_publish_period: 1.0
+  path_en: false
+  scan_publish_en: true
+  dense_publish_en: true
+  scan_bodyframe_pub_en: true
+
+pcd_save:
+  pcd_save_en: false
+  save_tree_on_exit: true
+  session_directory: true
+  interval: -1

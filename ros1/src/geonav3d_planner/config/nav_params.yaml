@@ -1,0 +1,334 @@
+# =============================================================================
+# GeoNav3D - 导航算法默认参数
+# -----------------------------------------------------------------------------
+# 本文件仅放算法/调参类参数（多机器人通用）。机器人特定参数（话题、坐标系、
+# 速度限制、机器人几何、局部避障开关等）请放到 config/robot_profile.yaml。
+#
+# 加载顺序（在 navigation.launch 中）：
+#     nav_params.yaml          (本文件，算法默认值)
+#     robot_profile.yaml       (机器人 override，最终生效)
+#
+# 同名参数后者覆盖前者。
+# =============================================================================
+
+# Map / 重定位（一般通过 launch 参数传入，这里只是占位默认值）
+relocalization_pcd_file: ""
+map_package_dir: ""
+
+
+# -----------------------------------------------------------------------------
+# 路径跟踪控制器 - 默认参数
+# -----------------------------------------------------------------------------
+geonav3d_controller:
+  # 输入 / 输出话题（一般在 robot_profile.yaml 里覆盖）
+  local_planner_status_topic: /local_planner/status
+  path_topic: /planned_path
+  start_navigation_topic: /start_navigation
+  stop_navigation_topic: /stop_navigation
+  cmd_vel_topic: /cmd_vel
+  extra_cmd_vel_topics: ""
+  manual_cmd_vel_topic: /web_cmd_vel
+  tracking_point_marker_topic: /tracking_point_marker
+
+  # 坐标系（在 robot_profile.yaml 里覆盖）
+  map_frame: map
+  base_frame: base_link
+  base_frame_candidates: "base_link,base_footprint,aft_mapped"
+
+  # 几何偏置（默认无偏置）
+  robot_center_offset_frame: ""
+  robot_center_offset_x: 0.0
+  robot_center_offset_y: 0.0
+  robot_center_offset_z: 0.0
+
+  # 控制频率与 Pure-Pursuit 参数
+  require_start_command: false
+  control_frequency: 20.0
+  lookahead_distance: 0.20
+  tracking_point_reached_xy_tolerance: 0.30
+  tracking_point_marker_scale: 0.28
+
+  # OpenCV XY 跟踪调试视图
+  enable_tracking_debug_view: false
+  tracking_debug_view_size_px: 640
+  tracking_debug_view_pixels_per_meter: 80.0
+  tracking_debug_view_frequency: 10.0
+
+  # PD 风格的速度增益（基于 lookahead 误差和朝向误差）
+  linear_gain: 1.0
+  lateral_gain: 0.8
+  heading_gain: 0.8
+  cross_track_angular_gain: 0.5
+  final_yaw_gain: 0.3
+
+  # 速度上限（在 robot_profile.yaml 里覆盖）
+  enable_lateral_motion: true
+  max_linear_speed: 0.5
+  max_lateral_speed: 0.4
+  max_angular_speed: 0.8
+
+  # 死区与终点容忍
+  align_final_yaw: true
+  linear_deadband: 0.05
+  lateral_deadband: 0.05
+  angular_deadband: 0.05
+  goal_position_tolerance: 0.10
+  goal_yaw_tolerance: 0.15
+
+  # --- 速度平滑器（EMA + 加速度限制；让底盘运动更丝滑） --------------------------
+  # 在 cmd_vel 发布前插入一层平滑，消除控制周期阶梯/突跳，运动更连续。
+  #   enable_velocity_smoother : true=启用平滑；false=直接下发原始指令（旧行为）
+  #   smoother_rate            : 平滑器输出频率 (Hz)，建议 >= 控制频率的 2 倍
+  #   smoother_alpha_linear/angular : EMA 系数 (0~1]，越大越跟手、越小越平滑
+  #   smoother_max_accel_linear/angular : 单步加速度上限 (m/s^2, rad/s^2)，限制突变
+  #   smoother_cmd_timeout     : 超时无新指令则立即归零 (s)
+  # 注：急停（停止导航 / 到达终点）会绕过平滑直接连发 0，安全优先不缓降。
+  enable_velocity_smoother: true
+  smoother_rate: 50.0
+  smoother_alpha_linear: 0.5
+  smoother_alpha_angular: 0.5
+  smoother_max_accel_linear: 1.5
+  smoother_max_accel_angular: 3.0
+  smoother_cmd_timeout: 0.3
+
+  # 导航状态反馈（Web/rqt 订阅 /navigation_status）
+  nav_status_topic: /navigation_status
+  nav_status_marker_topic: /navigation_status_marker
+  nav_status_marker_height: 0.60   # 文本悬浮在机器人上方的高度 (m)
+  nav_status_marker_scale: 0.30    # 文本字号 (m)
+  nav_status_marker_hold_sec: 5.0  # "已到达目标" 文本保留时间 (s)
+
+  # 制动轨迹安全检查。新鲜点云不可用时停车；对平滑后的实际输出再次检查。
+  # 几何、制动、点数预算由 robot_profile.yaml 覆盖。
+  enable_local_obstacle_check: true
+  local_obstacle_cloud_topic: /cloud_registered
+  local_check_x_max: 3.0       # 以机身中心为原点的点云保留半径（兼容旧参数名）
+  local_check_z_min: -0.24
+  local_check_z_max: 0.40
+  local_max_cloud_age_sec: 0.45
+  local_path_timeout: 0.4
+  pose_timeout: 0.3
+  map_alignment_timeout: 8.0
+
+
+# -----------------------------------------------------------------------------
+# 3D A* 全局规划器 - 默认参数
+# -----------------------------------------------------------------------------
+geonav3d_path_node:
+  octomap_topic: /octomap
+  start_topic: /start_point
+  goal_topic: /goal_point
+  goal_pose_topic: /goal_pose
+  path_topic: /planned_path
+  path_marker_topic: /planned_path_marker
+  preblocked_marker_topic: /preblocked_cells_markers
+  external_preblocked_marker_topic: /edited_preblocked_cells_markers
+  edited_occupied_marker_topic: /edited_occupied_markers
+  traversable_marker_topic: /traversable_cells_markers
+  risk_cost_topic: /risk_cost_cells
+  frame_id: map
+
+  # 圆形 footprint 半径（在 robot_profile.yaml 里覆盖）
+  robot_radius: 0.20
+
+  max_iterations: 100000
+  planning_budget_ms: 1500.0
+  max_search_cells: 150000
+  snap_search_radius_cells: 12
+  require_ground_support: true
+  strict_direct_ground_support: false
+  ground_support_xy_radius_cells: 2
+  ground_support_depth_cells: 3
+  # 不依赖完整支撑层：中心+四个 footprint 采样点达到该比例即可。
+  support_min_ratio: 0.50
+  enable_terrain_edge_check: true
+  max_step: 0.12
+  max_slope: 0.45
+  terrain_cost_weight: 0.25
+  enable_preblocked_costmap: true
+  preblocked_costmap_radius_cells: 2
+  preblocked_costmap_weight: 1.0
+  lowest_traversable_only: false
+  map_id: navigation_map
+  source_world_file: ""
+
+  # 收到 goal 时自动用 TF (map -> base_frame) 当起点，避免 RViz "2D Pose
+  # Estimate" 把 z=0 当起点导致 A* 选了空中柱体的格子。
+  auto_start_from_tf: true
+  base_frame: base_link
+  base_frame_candidates: "base_link,base_footprint,aft_mapped"
+  tf_lookup_timeout: 0.20
+
+  # 把规划路径每个 waypoint 的 z 都投影到该 (x,y) 柱体最低 traversable 格子的 z。
+  #   - project_path_to_ground:        作用于 nav_msgs/Path 的 pose.z（tracking sphere 高度）
+  #   - project_path_marker_to_ground: 作用于 /planned_path_marker (cyan ribbon)
+  # 默认两者都 true，让规划路径、地面 cyan、控制器 tracking sphere 视觉对齐
+  # 到同一平面。控制器内部逻辑始终是 2D 投影的。
+  project_path_to_ground: true
+  project_path_marker_to_ground: true
+
+
+# -----------------------------------------------------------------------------
+# 局部规划器 (geonav3d_local_planner) - 默认参数
+# -----------------------------------------------------------------------------
+# 设计：
+#   - 订阅实时点云（LIO 配准后的 cloud_registered）+ 全局 A* 路径
+#   - 维护 2.5D 滑动窗口高程图 (固定方格 + 环形缓冲)
+#   - 在全局路径上截取 local target (lookahead_distance)
+#   - 用均匀立方 B 样条 + 多目标代价 (smoothness + collision + kinematic)
+#     在局部高程图上做轻量优化，输出贴地的局部参考路径
+#
+# >>>> 如何开启 / 关闭（关键）<<<<
+#   本 yaml 里所有参数仅在节点启动后生效；节点本身的「启不启」是 launch
+#   层的事情，没有 enable 字段。具体三种等价的开启方式（任选其一）：
+#
+#     A. 推荐：地图导航脚本
+#        ./scripts/geoscan_navigation.sh --local-planner
+#
+#     B. 直接调 launch
+#        roslaunch geonav3d_planner full_navigation.launch \
+#            pcd_map_file:=... enable_local_planner:=true
+#
+#     C. CI / 远程一键
+#        export GEONAV3D_ENABLE_LOCAL_PLANNER=true
+#        ./scripts/geoscan_navigation.sh
+#
+#   开启后会发生：
+#     - 多启动一个节点 /geonav3d_local_planner
+#     - 控制器 /geonav3d_controller 的 path_topic 自动从 /planned_path 切到
+#       /local_planned_path （launch 层注入，不需要改 yaml）
+#     - RViz / 网页都会自动多渲染一条橙色细管 (局部 B 样条路径)，绿色粗管
+#       (全局 A*) 同时仍可见
+#
+#   只想临时关闭：上面三种方式取反即可（--no-local-planner、
+#   enable_local_planner:=false、GEONAV3D_ENABLE_LOCAL_PLANNER=false）。
+# -----------------------------------------------------------------------------
+geonav3d_local_planner:
+  # --- I/O 话题 ----------------------------------------------------------------
+  local_cloud_topic: /cloud_registered
+  global_path_topic: /planned_path
+  local_path_topic: /local_planned_path
+  elevation_marker_topic: /local_planner/elevation_markers
+  obstacle_marker_topic: /local_planner/obstacle_markers
+  ctrl_points_marker_topic: /local_planner/ctrl_points
+  target_marker_topic: /local_planner/local_target
+
+  # --- 坐标系 ------------------------------------------------------------------
+  # 高程图所在的工作坐标系。本仓库里 cloud_registered 直接处于 map 系，所以
+  # 这里默认就用 map；若你的 SLAM 输出 odom 帧，建议改为 odom 以规避全局闭环
+  # 修正导致的局部地图撕裂。
+  working_frame: map
+  base_frame: base_link
+  base_frame_candidates: "base_link,base_footprint,aft_mapped"
+  tf_lookup_timeout: 0.05
+
+  # --- 2.5D 高程图 -------------------------------------------------------------
+  cell_resolution: 0.10                  # 栅格分辨率 (m)
+  map_size_m: 10.0                       # 滑动窗口边长 (m)；100x100 cells
+  point_z_min_rel_robot: -1.0            # 相对机器人 z 的最低保留点 (m)
+  point_z_max_rel_robot: 2.0             # 相对机器人 z 的最高保留点 (m)
+  variance_obstacle_threshold: 0.08      # 高度方差 > σ² (m²) 视为障碍；嘈杂环境可调到 0.10~0.15
+  height_diff_obstacle_threshold: 0.45   # h_max - h_min > Δ 视为障碍 (m)
+  min_points_per_cell: 3                 # 少于该数量的 cell 视为「未观测」
+  obstacle_require_variance_and_height: false  # true=方差与高差同时超阈才算障碍（更保守）
+  filter_isolated_obstacle_cells: true   # 去掉孤立噪点栅格，减少 RViz 红点“撒胡椒面”
+  isolated_obstacle_max_neighbors: 2     # 3x3 邻域内障碍数<=该值则视为孤立噪点
+  # --- 障碍簇密度确认（点密度统计，防噪点误触发避障） -------------------------
+  # 对障碍 cell 做 8 连通聚类，只有「簇面积够大」或「簇内点数够多（密度高）」
+  # 的簇才算真实障碍参与避障；同时满足「cell 数 < min_obstacle_cluster_cells」
+  # 且「点数 < min_obstacle_cluster_points」的零散稀疏簇按噪点忽略，正常规划。
+  # 细而密的真实障碍（杆件/桌腿：cell 少但点多）不会被误删。
+  enable_obstacle_cluster_filter: true
+  min_obstacle_cluster_cells: 3          # 簇内 cell 数达到该值即确认为障碍
+  min_obstacle_cluster_points: 12        # 或簇内累计点数达到该值也确认为障碍
+                                         # （25 → 12：行人腿部/远距离稀疏返回也能及时确认）
+  max_cell_age_sec: 2.0                  # 超过该时长未更新的 cell 自动失效 (s)
+  # 双桶滚动统计窗口 (s)：cell 的高度统计只保留最近 2 个窗口（当前 + 上一）。
+  # 行人等动态障碍离开后，其残留 h_max/h_min 随窗口滚动被丢弃，障碍在
+  # ~2*cell_refresh_sec 内自动清除；调小清除更快、判定更灵敏（也更易受噪声影响）。
+  cell_refresh_sec: 0.6
+  max_points_per_cloud: 20000            # 每帧最多处理点数（防止大点云卡顿）
+
+  # --- 障碍膨胀 ---------------------------------------------------------------
+  # 有效膨胀 = ceil(robot_radius/cell_resolution + obstacle_inflation_cells)。
+  # 额外膨胀取 0：robot_radius 已按真实车宽配置（见 robot_profile.yaml），
+  # 再叠加栅格会把窄走廊两侧安全包络推到路径上，造成不必要的“等待障碍清除”。
+  robot_radius: 0.40                     # 局部规划用的 footprint 半径 (m)，profile 覆盖
+  obstacle_inflation_cells: 0.0          # 障碍 mask 额外膨胀的栅格数
+
+  # --- 局部目标 / 全局路径接入 -------------------------------------------------
+  lookahead_distance: 3.0                # 沿全局路径取多远的点作 local target (m)
+  goal_arrival_distance: 0.30            # 距全局终点小于该值时使用经过同样碰撞校验的终段路径 (m)
+
+  # --- B 样条 / 优化 -----------------------------------------------------------
+  n_control_points: 10                   # B 样条控制点数（>=6）
+  n_spline_samples: 60                   # 输出 local path 的总采样点数
+  opt_max_iter: 30                       # 梯度下降最大迭代数
+  opt_step_size: 0.05                    # 学习率
+  opt_momentum: 0.85                     # 动量系数 (Heavy-Ball)
+  opt_grad_clip: 2.0                     # 单步梯度模长上限
+  opt_step_decay: 1.0                    # 每步学习率衰减 (1.0=不衰减)
+  w_smooth: 8.0                          # 平滑代价权重 (二阶差分)
+  w_collision: 30.0                      # 避障代价权重（过大易绕出全局走廊）
+  w_kinematic: 1.0                       # 运动学(曲率)代价权重
+  w_global_path: 12.0                    # 吸引回全局 A* 走廊的权重
+                                         # （避障推力 > 走廊吸力，遇行人更主动侧移绕行）
+  collision_safe_radius_m: 0.25          # 距离(已膨胀)障碍超过该值则不施加避障力 (m)
+                                         # 注意距离场基于膨胀后 mask，无需再留大余量
+  init_first_segment_pull: 0.4           # Q_1 在机器人前方沿当前 yaw 的偏置 (m)
+
+  # --- 全局走廊 / 合理性约束（防止“规划上天”或绕远路） -------------------------
+  max_lateral_corridor_m: 1.0            # 局部路径相对全局路径最大横向偏离 (m)
+  max_path_length_ratio: 1.45            # 局部弧长 / 全局前瞻段弧长 上限
+  max_z_deviation_from_global: 0.45      # 相对全局路径参考 z 的最大偏离 (m)
+  max_z_deviation_from_robot: 1.0        # 相对机器人 z 的最大偏离 (m)
+  segment_block_check_step_m: 0.25       # 检测全局前瞻段是否被挡的采样步长 (m)
+  segment_clearance_m: 0.35              # 判定“被挡”时额外安全裕度 (m，叠加 robot_radius)
+  enable_global_segment_block_check: false  # 默认关：A* 用先验地图，实时 2.5D 易误报堵死
+  segment_block_min_blocked_ratio: 0.75  # 开启上项时，前瞻段>=该比例采样点被挡才算堵
+
+  # --- 局部路径碰撞校验 + 原地等待迟滞（核心避障/临时停车逻辑） ----------------
+  # 距离场基于「按机器人半径膨胀后」的障碍生成。局部 B 样条路径上任一点到障碍的
+  # 距离若 < min_path_clearance_m，判定为「绕不过去」→ 发布 waiting_obstacle，控制器
+  # 原地停车并持续监测；等障碍消失（路径重新合格）后自动恢复跟踪。
+  min_path_clearance_m: 0.05             # 局部路径允许的最小障碍间隙 (m)；调大更保守
+  path_collision_check_skip_m: 0.0      # 包括机器人起点，不能依赖旧路径绕过碰撞检查
+  wait_enter_count: 1                   # 无效路径立即停止，不执行缓存路径
+  wait_exit_count: 3                    # 连续三帧合格才恢复
+  cloud_timeout: 0.45
+  pose_timeout: 0.3
+  plan_budget_ms: 65.0
+  detour_max_expansions: 6000
+  require_observed_detour: true
+  max_step: 0.075
+  max_slope: 0.30
+  no_progress_timeout: 12.0
+
+  planner_status_topic: /local_planner/status
+  # 状态值: idle | tracking | waiting_obstacle:<原因>；每周期心跳，阻断时发布空路径
+
+  # --- 输出频率 / 可视化 -------------------------------------------------------
+  plan_frequency: 10.0                   # 优化器调度频率 (Hz)
+  elevation_publish_frequency: 2.0       # 高程图 marker 发布频率 (Hz)
+  publish_elevation_marker: false
+  publish_obstacle_marker: true
+  # 障碍可视化是否包含按机器人半径膨胀后的安全包络：
+  #   false（默认）= 只画真实障碍 cell（红色更贴近实物，室内不会整片刷红）
+  #   true         = 画膨胀后的 mask（调试规划安全边界时使用）
+  visualize_inflated_obstacles: false
+  publish_ctrl_points_marker: false
+  publish_local_target_marker: true
+
+  # 把每个采样点的 z 强制贴到对应栅格的高程
+  snap_path_z_to_terrain: true
+  path_z_offset: 0.0                     # 贴地后再上抬的偏置 (m，常用于补 footprint)
+
+
+# -----------------------------------------------------------------------------
+# SLAM body -> base_link 历史外参记录（实际 TF 必须通过 launch arg 或 URDF 设置）
+# -----------------------------------------------------------------------------
+geonav3d_tf:
+  slam_body_frame: aft_mapped
+  robot_base_frame: base_link
+  slam_body_to_base_xyz: "0.027 0.0 -0.1324"
+  slam_body_to_base_rpy: "0 -0.4363 0"

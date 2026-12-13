@@ -1,0 +1,6 @@
+# Redo the most recently undone map edit operation. Empty request.
+---
+bool success
+string message
+int32 op_id
+int32 remaining_ops

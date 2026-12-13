@@ -1,0 +1,38 @@
+upper:
+  xyz:
+  - 0.4005555576932951
+  - 0.0
+  - 0.1932800692483958
+  rpy:
+  - 0.695147994
+  - 0.0
+  - 1.5707963267948966
+  imu_xyz:
+  - 0.011
+  - 0.02329
+  - -0.04412
+lower:
+  xyz:
+  - 0.4582588832185395
+  - -0.0018750335836397805
+  - 0.09380918062864935
+  rpy:
+  - 1.6659970723930888
+  - -0.009519522639563904
+  - 1.5684504919549576
+  imu_xyz:
+  - 0.011
+  - 0.02329
+  - -0.04412
+# Maximum raw scan-start skew and nominal upper scan duration, in seconds.
+pair_window: 0.010
+scan_window: 0.100
+sync_warmup: 3.0
+calibration_status: relative_static_holdout_accepted_upper_CAD_anchor
+self_filter:
+  enabled: true
+  # Exact base_link torso collision solid in qdog_information/robot.urdf.
+  # No swept-leg box or outward inflation: retain floor and nearby obstacles.
+  body_center: [0.0000000149, 0.0, -0.0000000931]
+  body_size: [0.5114000399, 0.2623988647, 0.1864956204]
+  sensor_housings: true

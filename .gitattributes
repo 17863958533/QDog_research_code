@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pcd binary
+*.png binary
+*.jpg binary
+*.gz binary
+*.csv -text
+*.tsv text eol=lf

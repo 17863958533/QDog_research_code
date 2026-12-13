@@ -1,0 +1,27 @@
+odom_topic: /qdog/odom
+command_topics: [/position_cmd, /planning/pos_cmd]
+cmd_vel_topic: /qdog/nav/cmd_vel
+status_topic: /qdog_controller/status
+rate: 50.0
+pos_gain: 1.2
+vel_gain: 1.0
+yaw_gain: 1.5
+max_vx: 0.6
+max_wz: 0.6
+linear_accel: 0.5
+linear_decel: 0.6
+angular_accel: 1.0
+linear_jerk: 2.5
+angular_jerk: 5.0
+catch_up_speed: 0.18
+heading_lookahead: 0.35
+command_timeout: 0.3
+odom_timeout: 0.5
+cloud_timeout: 0.5
+future_stamp_tolerance: 0.05
+turn_in_place_angle: 0.7
+goal_xy: 0.2
+heading_speed: 0.03
+# Blend preview heading into derivative geometry using unscaled trajectory speed.
+geometry_speed_low: 0.05
+geometry_speed_high: 0.15

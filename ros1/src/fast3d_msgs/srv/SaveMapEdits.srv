@@ -1,0 +1,7 @@
+# Persist the current overlay state to a YAML file.
+# path: absolute or ~/relative file path; the manager expands and writes atomically.
+string path
+---
+bool success
+string message
+int32 op_count

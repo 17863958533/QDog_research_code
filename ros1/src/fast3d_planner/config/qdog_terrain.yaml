@@ -1,0 +1,48 @@
+# Conservative terrain overlay. Uses only registered lidar, odometry and TF;
+# no world mesh, Gazebo truth height, or generated terrain height is injected.
+fast3d_path_node:
+  frame_id: odom
+  goal_pose_topic: /goal_global
+  base_frame: base_link
+  base_frame_candidates: base_link
+  robot_radius: 0.20
+  # One stair riser between neighboring 10 cm cells stays connected.
+  # 0.70 rad is about 40 degrees, enough for an indoor stair pitch.
+  max_step: 0.30
+  max_slope: 0.70
+  enable_terrain_edge_check: true
+  enable_preblocked_costmap: false
+  enable_preprocess_mask: false
+  require_ground_support: true
+  strict_direct_ground_support: false
+  ground_support_xy_radius_cells: 1
+  ground_support_depth_cells: 2
+  support_min_ratio: 0.40
+  # Missing floor cells a dog can step across: 2 cells is 0.20 m at 10 cm resolution.
+  # A column occupied at the crossing height stays a wall.
+  ground_gap_cells: 2
+  lowest_traversable_only: true
+  snap_search_radius_cells: 12
+  # A noisy lower surface can form a small disconnected island. Keep the
+  # clicked cell when it is connected; otherwise use a connected observed cell
+  # inside the snap radius, including a higher stair tread.
+  connected_endpoint_fallback: true
+  # Half-diagonal of the 0.62 m by 0.32 m body is about 0.35 m. A 0.67 m
+  # radius treated the next stair riser as a solid wall and split the floor.
+  terrain_body_clearance: true
+  terrain_body_radius: 0.36
+  terrain_body_height: 1.25
+  # C1 rigid belly is ~0.43m above nominal ground. Keep 0.13m margin;
+  # the articulated leg workspace is not a solid rectangular extrusion.
+  terrain_body_min_height: 0.30
+  # Auto TF is base_link/body height; candidates denote standing free cells.
+  auto_start_z_offset: 0.42
+  # Publish the observed support center, one cell below the standing center.
+  # EGO terrain lift is 0.52 (= old 0.42 + this map's 0.10m resolution).
+  publish_support_surface: true
+  # This projects each XY onto its observed traversable ground elevation;
+  # it does not project the whole route onto a fixed z=0 plane.
+  project_path_to_ground: true
+  project_path_marker_to_ground: true
+  planning_budget_ms: 2500.0
+  max_search_cells: 200000

@@ -1,0 +1,13 @@
+# 通用命名数据保存（路线 / 禁行区等）。
+# category: 数据类别（白名单，如 "path" / "noentry"），决定落盘子目录。
+# name:     文件名（不含扩展名，后端会清洗非法字符并补 .json）。
+# data:     JSON 字符串负载。
+# overwrite: 同名文件是否允许覆盖。
+string category
+string name
+string data
+bool overwrite
+---
+bool success
+string message
+string path

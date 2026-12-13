@@ -1,0 +1,6 @@
+# Preserve the archived bytes used by checksums.sha256.
+v3_planner.py -text
+v6_geometry.py -text
+data/*.csv -text
+data/*.gz binary
+checksums.sha256 text eol=lf

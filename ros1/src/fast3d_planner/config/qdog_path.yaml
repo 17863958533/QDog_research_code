@@ -1,0 +1,30 @@
+# Qdog overlay for the real-robot Fast3D global A*.
+# Loaded after nav_params.yaml. EGO remains the local planner.
+fast3d_path_node:
+  frame_id: odom
+  goal_pose_topic: /goal_global
+  base_frame: base_link
+  base_frame_candidates: "base_link"
+  # A* starts from the standing layer. EGO restores the body reference height.
+  auto_start_z_offset: 0.42
+  # Half-width of the C1 body is about 0.13 m; 0.20 m keeps the global route
+  # off walls while leaving stair treads wide enough to stand on.
+  robot_radius: 0.20
+  # One 0.10 m cell is 0.10 m. Stair risers are 0.09 m, so one cell up is a
+  # step. A tall crate still has no supported cell to climb through.
+  max_step: 0.16
+  max_slope: 0.55
+  enable_preblocked_costmap: false
+  enable_preprocess_mask: false
+  require_ground_support: true
+  # One missing floor cell must not split the route into two islands.
+  # Support still has to sit under the footprint, so a tall crate is not a path.
+  strict_direct_ground_support: false
+  ground_support_xy_radius_cells: 1
+  ground_support_depth_cells: 2
+  support_min_ratio: 0.20
+  snap_search_radius_cells: 12
+  project_path_to_ground: true
+  project_path_marker_to_ground: true
+  planning_budget_ms: 2500.0
+  max_search_cells: 200000

@@ -1,0 +1,5 @@
+# Clear all map edit operations and reset overlay state. Empty request.
+---
+bool success
+string message
+int32 cleared_ops

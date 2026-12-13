@@ -1,0 +1,6 @@
+# 列出某类别下的全部命名数据。data 为 JSON 数组字符串：[{name, mtime}]。
+string category
+---
+bool success
+string message
+string data

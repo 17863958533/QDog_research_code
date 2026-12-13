@@ -1,0 +1,7 @@
+# 通用命名数据加载。data 字段返回文件内的 JSON 字符串。
+string category
+string name
+---
+bool success
+string message
+string data

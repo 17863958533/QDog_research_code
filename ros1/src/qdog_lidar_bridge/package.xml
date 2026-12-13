@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>qdog_lidar_bridge</name>
+  <version>0.1.0</version>
+  <description>Dual-LiDAR synchronization, odometry and saved-map registration.</description>
+  <maintainer email="maintainer@example.com">Qdog-Sim</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>roscpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>tf2_ros</depend>
+  <depend>nav_msgs</depend>
+  <depend>pcl_conversions</depend>
+  <build_depend>boost</build_depend>
+  <build_depend>eigen</build_depend>
+  <build_depend>libpcl-all-dev</build_depend>
+  <exec_depend>libpcl-all</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>tf</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+</package>

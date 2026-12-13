@@ -1,0 +1,62 @@
+# GeoNav3D Localization Parameters
+
+# ICP parameters
+map_voxel_size: 0.4        # Global map downsampling voxel size (m)
+scan_voxel_size: 0.1       # Current scan downsampling voxel size (m)
+localization_freq: 0.5     # Global localization frequency (Hz)
+localization_threshold: 0.3   # ICP fitness threshold (0.95 is too strict; 0.3 balances robustness and reliability)
+
+# Tracking-phase robustness (after initial convergence):
+#   tracking_threshold    : stricter fitness gate for periodic refreshes; dynamic
+#                           objects (e.g. a passing person) easily satisfy 0.3 with
+#                           a wrong pose, which used to make the robot icon drift.
+#   max_tracking_jump_m   : reject a refresh whose map->odom translation jumps
+#                           more than this (m) w.r.t. the previous estimate.
+#   max_tracking_jump_deg : same gate for rotation (deg). A user-dragged
+#                           /initialpose always bypasses these gates.
+tracking_threshold: 0.5
+max_tracking_jump_m: 1.0
+max_tracking_jump_deg: 30.0
+
+# User-init sanity gates (fix: "reloc succeeded but robot shows at wrong place"):
+#   max_init_correction_m/deg : reject an ICP result that converged farther than
+#                               this from the user-dragged pose. In small scenes a
+#                               wrong local minimum can still pass the fitness
+#                               threshold; the dragged pose is a strong prior.
+#   coarse_scale_max          : coarse ICP scale is auto-derived from the map
+#                               diagonal (clip(diag/12, 1.5, coarse_scale_max)).
+#                               Fixed 5.0 downsampled small maps to 2 m voxels and
+#                               destroyed the user's initial guess.
+max_init_correction_m: 2.0
+max_init_correction_deg: 45.0
+coarse_scale_max: 5.0
+
+# Small-scene / corridor robustness:
+#   use_point_to_plane : fine-stage ICP uses point-to-plane error (needs map
+#                        normals, estimated on the fly). Much better convergence
+#                        on plane-dominated scenes (corridors, small rooms);
+#                        falls back to point-to-point if normals fail.
+#   init_yaw_attempts / init_yaw_step_deg : user-init yaw sweep. Attempts ICP
+#                        with heading offsets 0, ±step, ±2*step... around the
+#                        dragged pose (position kept fixed) and takes the first
+#                        result passing the fitness threshold + gates.
+use_point_to_plane: true
+init_yaw_attempts: 5
+init_yaw_step_deg: 15.0
+
+# LiDAR FOV
+fov: 6.28                  # FOV in radians (6.28 = 360 deg for Livox MID360)
+fov_far: 30                # Maximum distance for map cropping (m)
+
+# Frame IDs
+odom_frame: "camera_init"
+body_frame: "aft_mapped"
+robot_frame: "base_link"   # RViz /initialpose is expressed in this frame
+
+# Topic names
+cloud_topic: "/cloud_registered"
+odom_topic: "/aft_mapped_to_init"
+map_topic: "/map"
+
+# Transform fusion
+fusion_freq: 50            # TF publish frequency (Hz)

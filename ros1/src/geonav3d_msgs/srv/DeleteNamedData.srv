@@ -1,0 +1,6 @@
+# 删除某类别下的命名数据文件。
+string category
+string name
+---
+bool success
+string message

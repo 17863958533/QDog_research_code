@@ -1,0 +1,15 @@
+# Apply a single map edit operation to the live overlay state.
+# op_type: one of "add_occupied", "remove_occupied", "add_preblocked", "remove_preblocked".
+# points : world-coordinate centers (map frame). A single click sends one point;
+#          brush expansion is computed on the server side with `radius`.
+# radius : spherical brush radius in meters. 0 (or negative) means single-voxel.
+# source : free-form tag for provenance ("web", "rviz", "rqt", "script", ...).
+string op_type
+geometry_msgs/Point[] points
+float64 radius
+string source
+---
+bool success
+string message
+int32 affected_cells
+int32 op_id

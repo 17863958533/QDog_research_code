@@ -1,0 +1,104 @@
+# Go2 + S2 起步配置。几何来自本项目仿真装配；上机前核对实际外参和制动能力。
+# 原 1.2 x 0.9 m 底盘配置保存在 robot_profile.legacy_mobile_base.yaml。
+# /cmd_vel 需要外部 Go2 SDK 速度桥；本项目不会自动连接 Go2 网络/SDK。
+geonav3d:
+  robot_model: go2
+
+geonav3d_controller:
+  cmd_vel_topic: /cmd_vel
+  extra_cmd_vel_topics: ""
+  manual_cmd_vel_topic: /web_cmd_vel
+  map_frame: map
+  base_frame: base_link
+  base_frame_candidates: "base_link"
+  # simulation_ws/src/vendor/go2_description/xacro/robot.xacro:
+  # base_to_trunk = identity; navigation reference is torso origin, NOT whole-body COM.
+  robot_center_offset_frame: "base_link"
+  robot_center_offset_x: 0.0
+  robot_center_offset_y: 0.0
+  robot_center_offset_z: 0.0
+  enable_lateral_motion: false
+  max_linear_speed: 0.35
+  max_reverse_speed: 0.12
+  max_lateral_speed: 0.0
+  max_angular_speed: 0.65
+  enable_velocity_smoother: true
+  smoother_rate: 30.0
+  smoother_alpha_linear: 0.5
+  smoother_alpha_angular: 0.5
+  smoother_max_accel_linear: 0.45
+  smoother_max_accel_angular: 1.0
+  smoother_cmd_timeout: 0.25
+  local_path_timeout: 0.4
+  pose_timeout: 0.3
+  enable_local_obstacle_check: true
+  local_obstacle_cloud_topic: /cloud_registered
+  local_check_x_max: 3.0
+  local_check_z_min: -0.24  # base_link 为机身中心约离地 0.32 m，包含低矮障碍
+  local_check_z_max: 0.40
+  local_max_cloud_age_sec: 0.45
+  safety_half_length: 0.40
+  safety_half_width: 0.17
+  safety_margin: 0.035
+  safety_brake: 0.45
+  safety_yaw_brake: 1.0
+  safety_latency: 0.20
+  safety_max_points: 6000
+
+geonav3d_path_node:
+  robot_radius: 0.24
+  max_iterations: 100000
+  max_search_cells: 150000
+  planning_budget_ms: 1500.0
+  # 三维 A* 仍以原始体素为骨架；支撑证据只需覆盖 footprint 的一半，
+  # 避免局部漏扫把整张地图误判为不可走。实际测试后可提高比例。
+  support_min_ratio: 0.50
+  enable_terrain_edge_check: true
+  max_step: 0.12
+  max_slope: 0.45
+  terrain_cost_weight: 0.25
+  base_frame: base_link
+  base_frame_candidates: "base_link"
+
+geonav3d_local_planner:
+  robot_radius: 0.20
+  body_half_length: 0.40
+  body_half_width: 0.17
+  body_margin: 0.035
+  lookahead_distance: 3.0
+  n_control_points: 10
+  max_lateral_corridor_m: 1.2
+  max_path_length_ratio: 1.8
+  working_frame: map
+  base_frame: base_link
+  base_frame_candidates: "base_link"
+  cloud_timeout: 0.45
+  pose_timeout: 0.3
+  plan_budget_ms: 65.0
+  detour_max_expansions: 6000
+  require_observed_detour: true
+  max_step: 0.075
+  max_slope: 0.30
+  no_progress_timeout: 12.0
+  max_points_per_cloud: 20000
+  plan_frequency: 10.0
+  tf_lookup_timeout: 0.01
+  cell_refresh_sec: 0.6
+  max_cell_age_sec: 2.0
+  filter_isolated_obstacle_cells: false
+  min_obstacle_cluster_points: 3
+  path_collision_check_skip_m: 0.0
+  wait_enter_count: 1
+  wait_exit_count: 3
+  publish_ctrl_points_marker: false
+  publish_elevation_marker: false
+  publish_obstacle_marker: true
+  elevation_publish_frequency: 1.0
+
+# 此处记录原 S2 链，保留兼容性，不是 Go2 实物外参标定结果。
+# full_navigation.launch 的静态 TF 参数独立传入；接 URDF 时关闭兜底 TF。
+geonav3d_tf:
+  slam_body_frame: aft_mapped
+  robot_base_frame: base_link
+  slam_body_to_base_xyz: "0.027 0.0 -0.1324"
+  slam_body_to_base_rpy: "0 -0.4363 0"

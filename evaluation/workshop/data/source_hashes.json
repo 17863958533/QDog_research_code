@@ -1,0 +1,13 @@
+{
+  "primary/trajectory.csv": "f3d1a405f3213f0d73d75acccf7081de135295586e5a0bb14c38bf8c475e5fbd",
+  "primary/route.json": "840fdb491cdb89e6ff0a87393db6dfae57e871018e670ffce4d939cceb41b1a9",
+  "primary/frozen_protocol.json": "aa0e16559da54d352758422e55b86b9cf79f887a6c867bf8b7e73d60daf7d8a3",
+  "primary/native_planned_paths.jsonl": "3bed89531ef6bb47dbc714717964572c436af9c48cdde10e34ecaaade08fe1b7",
+  "primary/waypoint_results.csv": "fde25713c194a47c9965c51a9c41012467eff01bc9d54eae9f1d34034bef5893",
+  "strict/trajectory.csv": "97b5576ad7791324a948f9442e27ef88ee40844c79baaf35c8bf996a4d8e326f",
+  "strict/route.json": "e6a0e52f9b348580702c333c5e9f65e4b15bbf8718fc096ec7b3483251472864",
+  "strict/frozen_protocol.json": "0b647c721916f9ba407479eb0ed1c406fdc912ede5ded231baec4b2179c3dd2e",
+  "strict/native_planned_paths.jsonl": "6ee220b9048da4936fd40a696e6d5e2ae00e628941f5c2aa9457f0313c61dac6",
+  "strict/waypoint_results.csv": "84a05fc6c54f6908ab4c1f34a298cc53c141ececbe8358995900b894234f6fbb",
+  "fig35_published_plan_vertices_world.csv": "f35887408dabbb4de0141223b80fa7ccb3797c833dd7b405b0b3f43621aec662"
+}

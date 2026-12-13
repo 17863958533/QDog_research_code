@@ -1,0 +1,25 @@
+# =============================================================================
+# GeoNav3D - 功能开关（Feature Switches）
+# -----------------------------------------------------------------------------
+# 在这里集中开关「是否启用某个功能模块」。改这里即可，写 true 启用、false 关闭。
+# 由 scripts/geoscan_navigation.sh 在启动时读取，并作为 launch 参数传入。
+#
+# 优先级：命令行参数 > 环境变量 > 本文件。
+#   例如 `./scripts/geoscan_navigation.sh --local-planner` 会临时覆盖本文件的
+#   enable_local_planner: false。不传命令行参数时，以本文件取值为准。
+#
+# 注意：
+#   - 这是「纯净的功能开关清单」，只放 true/false 类的启停开关。
+#   - 算法调参（增益、阈值、频率等）仍在 nav_params.yaml / robot_profile.yaml。
+# =============================================================================
+
+# 2.5D 滑窗高程图 + B 样条局部规划器（局部避障 / 临时停车）。
+#   true  = 启用：全局 A* 之上再跑一层局部规划，控制器订阅 /local_planned_path
+#   false = 关闭：直接跟踪全局 A* 路径（仅用于诊断，Go2 部署保持启用）
+enable_local_planner: true
+
+# 网页端实时点云显示：由 geonav3d_mapping/cloud_stream_server.py 通过
+# 9091 latest-only Draco/raw 二进制流传输，避免 PointCloud2 JSON 进入 rosbridge。
+#   true  = 启用：网页端可显示实时点云（仅观感用，已降采样降频，省带宽）
+#   false = 关闭：网页端只显示栅格地图
+enable_web_live_cloud: true
